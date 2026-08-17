@@ -1,4 +1,4 @@
-package za.co.learner.shoppling_list.entities;
+package za.co.learner.shopping_list.entities;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;

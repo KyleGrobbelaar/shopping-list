@@ -1,8 +1,8 @@
-package za.co.learner.shoppling_list.service.impl;
+package za.co.learner.shopping_list.service.impl;
 
-import za.co.learner.shoppling_list.entities.ShoppingListItem;
-import za.co.learner.shoppling_list.repository.ShoppingListRepository;
-import za.co.learner.shoppling_list.service.ShoppingListService;
+import za.co.learner.shopping_list.entities.ShoppingListItem;
+import za.co.learner.shopping_list.repository.ShoppingListRepository;
+import za.co.learner.shopping_list.service.ShoppingListService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,10 +17,7 @@ public class ShoppingListImpl implements ShoppingListService {
 
     @Override
     public ShoppingListItem findById(Long id) {
-        if (shoppingListRepository.findById( id ).isPresent()) {
-            return shoppingListRepository.findById( id ).get();
-        }
-        return null;
+        return shoppingListRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -39,8 +36,9 @@ public class ShoppingListImpl implements ShoppingListService {
     }
 
     @Override
-    public ShoppingListItem updateShoppinglistItem(Long id, ShoppingListItem item){
-        ShoppingListItem existing = getItem(id);
+    public ShoppingListItem updateShoppinglistItem(Long id, ShoppingListItem item) {
+        ShoppingListItem existing = shoppingListRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Item not found: " + id));
         existing.setName(item.getName());
         existing.setCost(item.getCost());
         existing.setDescription(item.getDescription());
@@ -48,23 +46,25 @@ public class ShoppingListImpl implements ShoppingListService {
     }
 
     @Override
-    public ShoppingListItem getShoppingListItemCost(Long id, Float cost){
-        ShoppingListItem item = shoppingListRepository.findById(id);
+    public ShoppingListItem getShoppingListItemCost(Long id, Float cost) {
+        ShoppingListItem item = shoppingListRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Item not found: " + id));
         item.setCost(cost);
         return shoppingListRepository.save(item);
     }
 
     @Override
-    public ShoppingListItem findByAcquired(Boolean value){
+    public List<ShoppingListItem> findByAcquired(Boolean value) {
         return shoppingListRepository.findByAcquired(value);
     }
- 
+
     @Override
-    public ShoppingListItem getAcquiredTotalCost(Boolean value, Float cost){
-        ShoppingListItem item = shoppingListRepository.findByAcquired(value);
-        item.setAcquired(true);
-        return shoppingListRepository.sum(item);
+    public Float getAcquiredTotalCost(Boolean value) {
+        List<ShoppingListItem> items = shoppingListRepository.findByAcquired(value);
+
+        return items.stream()
+                .map(ShoppingListItem::getCost)
+                .filter(Objects::nonNull)
+                .reduce(0f, Float::sum);
     }
-
-
 }
